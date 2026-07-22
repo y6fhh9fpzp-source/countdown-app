@@ -861,7 +861,7 @@
 
     <script>
         // 数据存储
-        const storage = {
+        window.storage = {
             get: (key) => {
                 try {
                     const item = localStorage.getItem(key);
@@ -874,6 +874,7 @@
             set: (key, value) => {
                 try {
                     localStorage.setItem(key, JSON.stringify(value));
+                    console.log(`保存数据到 localStorage: ${key}`, value);
                     return true;
                 } catch (error) {
                     console.error('Error writing to localStorage:', error);
