@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>倒计时 - Days Matter</title>
+    <style>
+        /* 全局样式 */
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* 容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* 头部 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+        }
+
+        /* 主内容 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 倒计时区域 */
+        .countdown-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .countdown-stats {
+            color: var(--text-secondary);
+        }
+
+        /* 倒计时网格 */
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* 倒计时卡片 */
+        .countdown-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .countdown-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .card-category {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            color: var(--text-primary);
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-date {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .countdown-display {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .time-unit {
+            text-align: center;
+            padding: 0.75rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .time-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            font-family: 'SF Mono', Monaco, 'Cascadia Mono', 'Courier New', monospace;
+            color: var(--primary);
+        }
+
+        .time-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.25rem;
+        }
+
+        .card-status {
+            text-align: center;
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+
+        .status-completed {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .status-expired {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .card-description {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .widget {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .widget-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* 时钟组件 */
+        .clock-display {
+            text-align: center;
+        }
+
+        .clock-time {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'SF Mono', Monaco, 'Cascadia Mono', 'Courier New', monospace;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .clock-date {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* 日历组件 */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .month-year {
+            font-weight: 600;
+        }
+
+        .calendar-nav {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.25rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .calendar-nav:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.25rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.25rem;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .calendar-day:hover:not(.empty):not(.today) {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .calendar-day.today {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 600;
+        }
+
+        .calendar-day.other-month {
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+
+        /* 每日一言 */
+        .quote-content {
+            font-style: italic;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            position: relative;
+            padding-left: 1rem;
+            border-left: 3px solid var(--primary);
+        }
+
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 2rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        /* 表单 */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* 背景选择 */
+        .background-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .background-option {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            position: relative;
+        }
+
+        .background-option:hover {
+            transform: scale(1.1);
+        }
+
+        .background-option.selected {
+            border-color: white;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .upload-option {
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed var(--border);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        /* 表单按钮 */
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .form-actions .btn {
+            flex: 1;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 2px dashed var(--border);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .logo h1 {
+                font-size: 2rem;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .countdown-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .countdown-display {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .time-value {
+                font-size: 1.5rem;
+            }
+
+            .modal {
+                margin: 1rem;
+                max-height: 80vh;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .countdown-display {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .time-unit {
+                padding: 0.5rem;
+            }
+
+            .time-value {
+                font-size: 1.25rem;
+            }
+        }
+
+        /* 分类颜色 */
+        .category-work { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .category-study { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+        .category-life { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .category-entertainment { background: rgba(236, 72, 153, 0.2); color: #ec4899; }
+        .category-important { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .category-holiday { background: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
+        .category-birthday { background: rgba(244, 63, 94, 0.2); color: #f43f5e; }
+        .category-anniversary { background: rgba(168, 85, 247, 0.2); color: #a855f7; }
+        .category-exam { background: rgba(107, 114, 128, 0.2); color: #6b7280; }
+        .category-travel { background: rgba(6, 182, 212, 0.2); color: #06b6d4; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">⏰</div>
+                <h1>倒计时</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openCreateModal()">
+                    <span>+</span> 新建倒计时
+                </button>
+                <button class="btn btn-secondary" onclick="openSettingsModal()">
+                    ⚙️ 设置
+                </button>
+            </div>
+        </header>
+
+        <!-- 主内容 -->
+        <div class="main-content">
+            <!-- 倒计时区域 -->
+            <div class="countdown-section">
+                <div class="section-header">
+                    <h2 class="section-title">我的倒计时</h2>
+                    <div class="countdown-stats" id="countdownStats">共 0 个倒计时</div>
+                </div>
+                
+                <div class="countdown-grid" id="countdownGrid">
+                    <!-- 倒计时卡片将在这里动态生成 -->
+                </div>
+
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">📅</div>
+                    <h3>还没有倒计时</h3>
+                    <p>点击右上角的"+ 新建倒计时"开始添加</p>
+                    <button class="btn btn-primary" onclick="openCreateModal()">
+                        + 创建第一个倒计时
+                    </button>
+                </div>
+            </div>
+
+            <!-- 侧边栏 -->
+            <div class="sidebar">
+                <!-- 时钟组件 -->
+                <div class="widget" id="clockWidget">
+                    <div class="widget-title">⏰ 时钟</div>
+                    <div class="clock-display">
+                        <div class="clock-time" id="clockTime">00:00:00</div>
+                        <div class="clock-date" id="clockDate">加载中...</div>
+                    </div>
+                </div>
+
+                <!-- 日历组件 -->
+                <div class="widget" id="calendarWidget">
+                    <div class="widget-title">📅 日历</div>
+                    <div class="calendar-header">
+                        <button class="calendar-nav" onclick="prevMonth()">◀</button>
+                        <div class="month-year" id="monthYear">加载中...</div>
+                        <button class="calendar-nav" onclick="nextMonth()">▶</button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <div>日</div>
+                        <div>一</div>
+                        <div>二</div>
+                        <div>三</div>
+                        <div>四</div>
+                        <div>五</div>
+                        <div>六</div>
+                    </div>
+                    <div class="calendar-days" id="calendarDays">
+                        <!-- 日历日期将在这里动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 每日一言 -->
+                <div class="widget" id="quoteWidget">
+                    <div class="widget-title">💬 每日一言</div>
+                    <div class="quote-content">
+                        <p id="quoteText">"加载中..."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建/编辑模态框 -->
+    <div class="modal-overlay" id="createModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">新建倒计时</h3>
+                <button class="close-btn" onclick="closeCreateModal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="countdownForm" onsubmit="handleSubmit(event)">
+                    <div class="form-group">
+                        <label for="countdownTitle">倒计时名称 *</label>
+                        <input type="text" id="countdownTitle" required placeholder="输入倒计时名称">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="countdownDate">目标日期 *</label>
+                        <input type="datetime-local" id="countdownDate" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="countdownCategory">分类</label>
+                        <select id="countdownCategory">
+                            <option value="">选择分类</option>
+                            <option value="work">工作</option>
+                            <option value="study">学习</option>
+                            <option value="life">生活</option>
+                            <option value="entertainment">娱乐</option>
+                            <option value="important">重要</option>
+                            <option value="holiday">节日</option>
+                            <option value="birthday">生日</option>
+                            <option value="anniversary">纪念日</option>
+                            <option value="exam">考试</option>
+                            <option value="travel">旅行</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="countdownDescription">描述</label>
+                        <textarea id="countdownDescription" placeholder="添加描述（可选）"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>背景板</label>
+                        <div class="background-options" id="backgroundOptions">
+                            <!-- 背景选项将在这里动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">创建</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeCreateModal()">取消</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置模态框 -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>设置</h3>
+                <button class="close-btn" onclick="closeSettingsModal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>小组件显示</label>
+                    <div style="margin-top: 0.5rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <input type="checkbox" id="showClock" checked onchange="toggleWidget('clock')"> 时钟
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <input type="checkbox" id="showCalendar" checked onchange="toggleWidget('calendar')"> 日历
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" id="showQuote" checked onchange="toggleWidget('quote')"> 每日一言
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>数据管理</label>
+                    <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                        <button class="btn btn-secondary" onclick="exportData()" style="flex: 1;">导出数据</button>
+                        <button class="btn btn-secondary" onclick="importData()" style="flex: 1;">导入数据</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>危险操作</label>
+                    <button class="btn btn-secondary" onclick="clearAllData()" style="width: 100%; background: rgba(239, 68, 68, 0.1); color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">
+                        清除所有数据
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        const storage = {
+            get: (key) => {
+                try {
+                    const item = localStorage.getItem(key);
+                    return item ? JSON.parse(item) : null;
+                } catch (error) {
+                    console.error('Error reading from localStorage:', error);
+                    return null;
+                }
+            },
+            set: (key, value) => {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                    return true;
+                } catch (error) {
+                    console.error('Error writing to localStorage:', error);
+                    return false;
+                }
+            }
+        };
+
+        // 默认背景板
+        const defaultBackgrounds = [
+            { id: 'gradient-1', type: 'gradient', value: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' },
+            { id: 'gradient-2', type: 'gradient', value: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' },
+            { id: 'gradient-3', type: 'gradient', value: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)' },
+            { id: 'gradient-4', type: 'gradient', value: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)' },
+            { id: 'gradient-5', type: 'gradient', value: 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)' },
+            { id: 'solid-1', type: 'solid', value: '#1a1a2e' },
+            { id: 'solid-2', type: 'solid', value: '#16213e' },
+            { id: 'solid-3', type: 'solid', value: '#0f3460' },
+            { id: 'solid-4', type: 'solid', value: '#533483' },
+            { id: 'solid-5', type: 'solid', value: '#2c3e50' },
+        ];
+
+        // 分类颜色映射
+        const categoryColors = {
+            'work': '#f59e0b',
+            'study': '#3b82f6',
+            'life': '#10b981',
+            'entertainment': '#ec4899',
+            'important': '#ef4444',
+            'holiday': '#8b5cf6',
+            'birthday': '#f43f5e',
+            'anniversary': '#a855f7',
+            'exam': '#6b7280',
+            'travel': '#06b6d4'
+        };
+
+        const categoryNames = {
+            'work': '工作',
+            'study': '学习',
+            'life': '生活',
+            'entertainment': '娱乐',
+            'important': '重要',
+            'holiday': '节日',
+            'birthday': '生日',
+            'anniversary': '纪念日',
+            'exam': '考试',
+            'travel': '旅行'
+        };
+
+        // 每日一言
+        const quotes = [
+            "生活不是等待暴风雨过去，而是学会在雨中跳舞。",
+            "每一个不曾起舞的日子，都是对生命的辜负。",
+            "你不能决定太阳几点升起，但可以决定自己几点起床。",
+            "世界上唯一不变的就是变化本身。",
+            "成功不是终点，失败也并非末日，重要的是继续前进的勇气。",
+            "生活就像一盒巧克力，你永远不知道下一颗是什么味道。",
+            "不要因为走得太远，而忘记了为什么出发。",
+            "人生就像骑自行车，要保持平衡就得往前走。"
+        ];
+
+        // 全局变量
+        let countdowns = storage.get('countdowns') || [];
+        let currentEditingId = null;
+        let selectedBackground = defaultBackgrounds[0];
+        let currentDate = new Date();
+        let currentMonth = currentDate.getMonth();
+        let currentYear = currentDate.getFullYear();
+
+        // 初始化应用
+        function init() {
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            renderCalendar();
+            renderCountdowns();
+            initBackgroundOptions();
+            initQuote();
+            loadWidgetSettings();
+        }
+
+        // 更新时钟
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('zh-CN', { 
+                hour12: false, 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit' 
+            });
+            const dateString = now.toLocaleDateString('zh-CN', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric', 
+                weekday: 'long' 
+            });
+            
+            document.getElementById('clockTime').textContent = timeString;
+            document.getElementById('clockDate').textContent = dateString;
+        }
+
+        // 渲染日历
+        function renderCalendar() {
+            const monthYear = document.getElementById('monthYear');
+            const calendarDays = document.getElementById('calendarDays');
+            
+            monthYear.textContent = `${currentYear}年${currentMonth + 1}月`;
+            
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const daysInPrevMonth = new Date(currentYear, currentMonth, 0).getDate();
+            
+            calendarDays.innerHTML = '';
+            
+            // 上个月的日期
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const dayElement = createCalendarDay(daysInPrevMonth - i, true);
+                calendarDays.appendChild(dayElement);
+            }
+            
+            // 本月的日期
+            for (let day = 1; day <= daysInMonth; day++) {
+                const isToday = day === currentDate.getDate() && 
+                               currentMonth === currentDate.getMonth() && 
+                               currentYear === currentDate.getFullYear();
+                const dayElement = createCalendarDay(day, false, isToday);
+                calendarDays.appendChild(dayElement);
+            }
+            
+            // 下个月的日期
+            const totalDays = firstDay + daysInMonth;
+            const remainingDays = 42 - totalDays; // 6行 × 7列
+            for (let day = 1; day <= remainingDays; day++) {
+                const dayElement = createCalendarDay(day, true);
+                calendarDays.appendChild(dayElement);
+            }
+        }
+
+        function createCalendarDay(day, isOtherMonth, isToday = false) {
+            const dayElement = document.createElement('div');
+            dayElement.className = 'calendar-day';
+            if (isOtherMonth) dayElement.classList.add('other-month');
+            if (isToday) dayElement.classList.add('today');
+            dayElement.textContent = day;
+            return dayElement;
+        }
+
+        function prevMonth() {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            renderCalendar();
+        }
+
+        // 初始化每日一言
+        function initQuote() {
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById('quoteText').textContent = `"${randomQuote}"`;
+        }
+
+        // 渲染倒计时列表
+        function renderCountdowns() {
+            const grid = document.getElementById('countdownGrid');
+            const emptyState = document.getElementById('emptyState');
+            const stats = document.getElementById('countdownStats');
+            
+            if (countdowns.length === 0) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'block';
+                stats.textContent = '共 0 个倒计时';
+                return;
+            }
+            
+            grid.style.display = 'grid';
+            emptyState.style.display = 'none';
+            stats.textContent = `共 ${countdowns.length} 个倒计时`;
+            
+            grid.innerHTML = '';
+            countdowns.forEach(countdown => {
+                const card = createCountdownCard(countdown);
+                grid.appendChild(card);
+            });
+        }
+
+        // 创建倒计时卡片
+        function createCountdownCard(countdown) {
+            const card = document.createElement('div');
+            card.className = 'countdown-card';
+            
+            // 设置背景
+            if (countdown.background) {
+                if (countdown.background.type === 'gradient') {
+                    card.style.background = countdown.background.value;
+                } else if (countdown.background.type === 'solid') {
+                    card.style.backgroundColor = countdown.background.value;
+                }
+            }
+            
+            // 计算时间差
+            const now = new Date();
+            const target = new Date(countdown.date);
+            const timeDiff = target - now;
+            
+            let status = 'active';
+            let statusText = '进行中';
+            let timeLeft = { days: 0, hours: 0, minutes: 0, seconds: 0 };
+            
+            if (countdown.completed) {
+                status = 'completed';
+                statusText = '已完成';
+            } else if (timeDiff <= 0) {
+                status = 'expired';
+                statusText = '已到期';
+            } else {
+                timeLeft.days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+                timeLeft.hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                timeLeft.minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+                timeLeft.seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+            }
+            
+            // 分类样式
+            const categoryClass = countdown.category ? `category-${countdown.category}` : '';
+            const categoryName = categoryNames[countdown.category] || '未分类';
+            
+            // 格式化日期
+            const dateStr = target.toLocaleDateString('zh-CN', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            card.innerHTML = `
+                <div class="card-content">
+                    <div class="card-header">
+                        <span class="card-category ${categoryClass}">${categoryName}</span>
+                        <div class="card-actions">
+                            <button class="action-btn" onclick="editCountdown('${countdown.id}')" title="编辑">✏️</button>
+                            <button class="action-btn" onclick="deleteCountdown('${countdown.id}')" title="删除">🗑️</button>
+                            ${!countdown.completed ? `<button class="action-btn" onclick="toggleComplete('${countdown.id}')" title="标记完成">✅</button>` : ''}
+                        </div>
+                    </div>
+                    
+                    <h3 class="card-title">${countdown.title}</h3>
+                    <p class="card-date">${dateStr}</p>
+                    
+                    <div class="countdown-display">
+                        <div class="time-unit">
+                            <div class="time-value">${timeLeft.days}</div>
+                            <div class="time-label">天</div>
+                        </div>
+                        <div class="time-unit">
+                            <div class="time-value">${timeLeft.hours}</div>
+                            <div class="time-label">时</div>
+                        </div>
+                        <div class="time-unit">
+                            <div class="time-value">${timeLeft.minutes}</div>
+                            <div class="time-label">分</div>
+                        </div>
+                        <div class="time-unit">
+                            <div class="time-value">${timeLeft.seconds}</div>
+                            <div class="time-label">秒</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-status status-${status}">${statusText}</div>
+                    
+                    ${countdown.description ? `<div class="card-description">${countdown.description}</div>` : ''}
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // 初始化背景选项
+        function initBackgroundOptions() {
+            const container = document.getElementById('backgroundOptions');
+            container.innerHTML = '';
+            
+            defaultBackgrounds.forEach(bg => {
+                const option = document.createElement('div');
+                option.className = 'background-option';
+                if (bg.id === selectedBackground.id) {
+                    option.classList.add('selected');
+                }
+                
+                if (bg.type === 'gradient') {
+                    option.style.background = bg.value;
+                } else if (bg.type === 'solid') {
+                    option.style.backgroundColor = bg.value;
+                }
+                
+                option.onclick = () => selectBackground(bg);
+                container.appendChild(option);
+            });
+            
+            // 添加上传选项
+            const uploadOption = document.createElement('div');
+            uploadOption.className = 'background-option upload-option';
+            uploadOption.innerHTML = '📷<br>上传';
+            uploadOption.onclick = () => document.getElementById('backgroundUpload').click();
+            container.appendChild(uploadOption);
+            
+            // 添加文件上传输入
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.id = 'backgroundUpload';
+            fileInput.accept = 'image/*';
+            fileInput.style.display = 'none';
+            fileInput.onchange = handleBackgroundUpload;
+            container.appendChild(fileInput);
+        }
+
+        function selectBackground(bg) {
+            selectedBackground = bg;
+            document.querySelectorAll('.background-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+        }
+
+        function handleBackgroundUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const newBackground = {
+                        id: `custom-${Date.now()}`,
+                        type: 'image',
+                        value: e.target.result
+                    };
+                    selectedBackground = newBackground;
+                    
+                    // 更新UI
+                    document.querySelectorAll('.background-option').forEach(option => {
+                        option.classList.remove('selected');
+                    });
+                    
+                    // 创建新的背景选项
+                    const container = document.getElementById('backgroundOptions');
+                    const uploadOption = container.querySelector('.upload-option');
+                    const newOption = document.createElement('div');
+                    newOption.className = 'background-option selected';
+                    newOption.style.backgroundImage = `url(${e.target.result})`;
+                    newOption.style.backgroundSize = 'cover';
+                    newOption.style.backgroundPosition = 'center';
+                    newOption.onclick = () => selectBackground(newBackground);
+                    container.insertBefore(newOption, uploadOption);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // 打开创建模态框
+        function openCreateModal() {
+            currentEditingId = null;
+            document.getElementById('modalTitle').textContent = '新建倒计时';
+            document.getElementById('submitBtn').textContent = '创建';
+            document.getElementById('countdownForm').reset();
+            
+            // 设置默认日期为明天
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(9, 0, 0, 0);
+            document.getElementById('countdownDate').value = tomorrow.toISOString().slice(0, 16);
+            
+            selectedBackground = defaultBackgrounds[0];
+            initBackgroundOptions();
+            
+            document.getElementById('createModal').classList.add('active');
+        }
+
+        // 打开编辑模态框
+        function editCountdown(id) {
+            const countdown = countdowns.find(c => c.id === id);
+            if (!countdown) return;
+            
+            currentEditingId = id;
+            document.getElementById('modalTitle').textContent = '编辑倒计时';
+            document.getElementById('submitBtn').textContent = '更新';
+            
+            document.getElementById('countdownTitle').value = countdown.title;
+            document.getElementById('countdownDate').value = countdown.date.slice(0, 16);
+            document.getElementById('countdownCategory').value = countdown.category || '';
+            document.getElementById('countdownDescription').value = countdown.description || '';
+            
+            if (countdown.background) {
+                selectedBackground = countdown.background;
+                initBackgroundOptions();
+                
+                // 选中对应的背景
+                document.querySelectorAll('.background-option').forEach(option => {
+                    option.classList.remove('selected');
+                    // 这里简化处理，实际应该更精确地匹配
+                });
+            }
+            
+            document.getElementById('createModal').classList.add('active');
+        }
+
+        // 关闭创建模态框
+        function closeCreateModal() {
+            document.getElementById('createModal').classList.remove('active');
+            currentEditingId = null;
+        }
+
+        // 提交表单
+        function handleSubmit(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('countdownTitle').value;
+            const date = document.getElementById('countdownDate').value;
+            const category = document.getElementById('countdownCategory').value;
+            const description = document.getElementById('countdownDescription').value;
+            
+            if (currentEditingId) {
+                // 编辑模式
+                const index = countdowns.findIndex(c => c.id === currentEditingId);
+                if (index !== -1) {
+                    countdowns[index] = {
+                        ...countdowns[index],
+                        title,
+                        date,
+                        category,
+                        description,
+                        background: selectedBackground
+                    };
+                }
+            } else {
+                // 创建模式
+                const newCountdown = {
+                    id: `countdown-${Date.now()}`,
+                    title,
+                    date,
+                    category,
+                    description,
+                    background: selectedBackground,
+                    completed: false,
+                    createdAt: new Date().toISOString()
+                };
+                countdowns.push(newCountdown);
+            }
+            
+            storage.set('countdowns', countdowns);
+            renderCountdowns();
+            closeCreateModal();
+        }
+
+        // 删除倒计时
+        function deleteCountdown(id) {
+            if (confirm('确定要删除这个倒计时吗？')) {
+                countdowns = countdowns.filter(c => c.id !== id);
+                storage.set('countdowns', countdowns);
+                renderCountdowns();
+            }
+        }
+
+        // 切换完成状态
+        function toggleComplete(id) {
+            const index = countdowns.findIndex(c => c.id === id);
+            if (index !== -1) {
+                countdowns[index].completed = !countdowns[index].completed;
+                storage.set('countdowns', countdowns);
+                renderCountdowns();
+            }
+        }
+
+        // 打开设置模态框
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        // 关闭设置模态框
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        // 切换小组件显示
+        function toggleWidget(widget) {
+            const checkbox = document.getElementById(`show${widget.charAt(0).toUpperCase() + widget.slice(1)}`);
+            const widgetElement = document.getElementById(`${widget}Widget`);
+            
+            if (widgetElement) {
+                widgetElement.style.display = checkbox.checked ? 'block' : 'none';
+                
+                // 保存设置
+                const settings = storage.get('widgetSettings') || {};
+                settings[widget] = checkbox.checked;
+                storage.set('widgetSettings', settings);
+            }
+        }
+
+        // 加载小组件设置
+        function loadWidgetSettings() {
+            const settings = storage.get('widgetSettings') || {
+                clock: true,
+                calendar: true,
+                quote: true
+            };
+            
+            if (settings.clock !== undefined) {
+                document.getElementById('showClock').checked = settings.clock;
+                document.getElementById('clockWidget').style.display = settings.clock ? 'block' : 'none';
+            }
+            
+            if (settings.calendar !== undefined) {
+                document.getElementById('showCalendar').checked = settings.calendar;
+                document.getElementById('calendarWidget').style.display = settings.calendar ? 'block' : 'none';
+            }
+            
+            if (settings.quote !== undefined) {
+                document.getElementById('showQuote').checked = settings.quote;
+                document.getElementById('quoteWidget').style.display = settings.quote ? 'block' : 'none';
+            }
+        }
+
+        // 导出数据
+        function exportData() {
+            const data = { countdowns };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `倒计时备份_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // 导入数据
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            if (data.countdowns) {
+                                countdowns = data.countdowns;
+                                storage.set('countdowns', countdowns);
+                                renderCountdowns();
+                                alert('数据导入成功！');
+                            } else {
+                                alert('导入失败：文件格式不正确');
+                            }
+                        } catch (error) {
+                            alert('导入失败：文件格式不正确');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        // 清除所有数据
+        function clearAllData() {
+            if (confirm('确定要清除所有数据吗？此操作不可恢复！')) {
+                localStorage.clear();
+                countdowns = [];
+                renderCountdowns();
+                alert('所有数据已清除！');
+            }
+        }
+
+        // 每秒更新倒计时显示
+        setInterval(() => {
+            if (countdowns.length > 0) {
+                renderCountdowns();
+            }
+        }, 1000);
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
